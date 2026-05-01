@@ -26,3 +26,19 @@ contract SocialMedia {
         address author,
         uint256 tipAmount
     );
+
+
+function createPost(string memory _content) public {
+        require(bytes(_content).length > 0, "Content cannot be empty");
+
+        postCount++;
+
+        posts[postCount] = Post({
+            id: postCount,
+            author: msg.sender,
+            content: _content,
+            tipAmount: 0
+        });
+
+        emit PostCreated(postCount, msg.sender, _content, 0);
+    }
