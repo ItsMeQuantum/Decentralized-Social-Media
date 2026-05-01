@@ -62,3 +62,22 @@ contract SocialMedia {
     }
 
 
+
+
+    function getPost(uint256 _id)
+        public
+        view
+        returns (
+            uint256,
+            address,
+            string memory,
+            uint256
+        )
+    {
+        require(_id > 0 && _id <= postCount, "Invalid post");
+
+        Post memory p = posts[_id];
+        return (p.id, p.author, p.content, p.tipAmount);
+    }
+}
+
