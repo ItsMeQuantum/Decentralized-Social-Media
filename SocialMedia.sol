@@ -28,17 +28,37 @@ contract SocialMedia {
     );
 
 
-function createPost(string memory _content) public {
-        require(bytes(_content).length > 0, "Content cannot be empty");
+    function createPost(string memory _content) public {
+            require(bytes(_content).length > 0, "Content cannot be empty");
 
-        postCount++;
+            postCount++;
 
-        posts[postCount] = Post({
-            id: postCount,
-            author: msg.sender,
-            content: _content,
-            tipAmount: 0
-        });
+            posts[postCount] = Post({
+                id: postCount,
+                author: msg.sender,
+                content: _content,
+                tipAmount: 0
+            });
 
-        emit PostCreated(postCount, msg.sender, _content, 0);
+            emit PostCreated(postCount, msg.sender, _content, 0);
+        }
+
+    
+    function tipPost(uint256 _id) public payable {
+        require(_id > 0 && _id <= postCount, "Invalid post");
+        require(msg.value > 0, "Tip must be > 0");
+
+        Post storage post = posts[_id];
+        address payable author = payable(post.author);
+
+    
+        post.tipAmount += msg.value;
+
+    
+        (bool success, ) = author.call{value: msg.value}("");
+        require(success, "Transfer failed");
+
+        emit PostTipped(_id, author, msg.value);
     }
+
+
